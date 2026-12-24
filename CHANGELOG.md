@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Tray and Logs: the notes beside the card titles shorten to fit and are no longer cut off.
+- Logs: the reminder that a summary can be wrong now comes first and always shows, and a written summary gets a taller card.
+- Capture also skips Hugging Face tokens and keys that start with `sk-`, `sk_live_` or `sk_test_`.
+- Old clips are removed on time while capture is off, not only at the next launch.
+- README: removal steps name the preferences file.
+
 ## 1.0.0
 
 First version.

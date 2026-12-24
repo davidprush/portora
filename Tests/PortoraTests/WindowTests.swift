@@ -55,7 +55,7 @@ import PortoraSummary
         let m = model(MLXSummarizer()); m.addSamples(); m.setModel(path); m.tab = .logs; m.log = Sample.log; try await until("log") { m.report.total == 72 }; m.summarize(); XCTAssertEqual(m.summary, .working)
         for _ in 0..<600 { if m.summary != .working { break }; try await Task.sleep(for: .milliseconds(100)) }
         guard case .ready(let s) = m.summary else { return XCTFail("no summary: \(m.summary)") }; XCTAssertFalse(s.text.isEmpty)
-        for p in [Palette.huddy, .slate] { m.setTheme(p); _ = try await picture(m, "\(p == .huddy ? "huddy" : "slate")-12-real-summary", Self.sizes[0].1) }
+        for p in [Palette.huddy, .slate] { m.setTheme(p); _ = try await picture(m, "\(p == .huddy ? "huddy" : "slate")-12-real-summary", Self.sizes[0].1); _ = try await picture(m, "\(p == .huddy ? "huddy" : "slate")-13-real-summary-smallest", Self.sizes[2].1) }
     }
     func testVeryLongContentStaysInsideTheWindow() async throws {
         let m = model(); let long = String(repeating: "a very long word ", count: 400); m.setCapture(true); m.stopCapture(); for i in 0..<60 { m.tray.add("\(i) " + long, at: time) }

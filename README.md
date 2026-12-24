@@ -35,7 +35,7 @@ To look around safely, choose **Try it with sample data** on the first screen. S
 - It never connects to another Mac or to the internet.
 - It never reads the clipboard until you turn capture on or press **Paste log**.
 - It never looks through your folders. It reads a file only when you drop it on the window, and a model only from the folder you choose.
-- It skips copies that other apps mark as private, and text it recognises as a private key or an access token. A password copied as plain text from an app that does not mark it cannot be recognised, so turn capture off for those.
+- It skips copies that other apps mark as private, and text it recognises as a private key or an access token, such as those from GitHub, Slack, Hugging Face and OpenAI. A password copied as plain text from an app that does not mark it cannot be recognised, so turn capture off for those.
 
 macOS may ask whether Portora can read the clipboard. Capture needs that permission.
 
@@ -61,7 +61,9 @@ Choose a folder that holds an MLX language model already on your Mac, in Setting
 
 `~/Library/Application Support/Portora` holds four files: settings, tray, shelves with their history, and the block. Only your user can read them, and they are not encrypted. Text you delete from a shelf stays in the history until you clear it. A pasted log is never saved.
 
-To remove Portora, drag it to the Trash and delete that folder.
+macOS keeps the window's position and a few keyboard settings for Portora in `~/Library/Preferences/app.portora.Portora.plist`. No clip, shelf or block text goes there.
+
+To remove Portora, quit it, drag it to the Trash, then delete the `~/Library/Application Support/Portora` folder and the `~/Library/Preferences/app.portora.Portora.plist` file.
 
 ## Build it yourself
 

@@ -28,6 +28,13 @@ struct FakeWriter: LogSummarizer {
         other(copies: "first"); m.tick(); m.tick(); XCTAssertEqual(m.tray.clips.map(\.text), ["first"])
         m.setCapture(false); XCTAssertFalse(m.isWatching); other(copies: "late"); m.tick(); XCTAssertEqual(m.tray.clips.count, 1)
     }
+    func testOldClipsGoWhileCaptureIsOffAndTheAppStaysOpen() async throws {
+        let m = AppModel(store: Store(folder: dir), clipboard: Clipboard(board), now: { [unowned self] in time }, tidyEvery: 0.05)
+        m.tray.add("old", at: time); m.tray.add("pinned", at: time); m.pin(m.tray.clips.first { $0.text == "pinned" }!, to: m.book.shelves[0]); XCTAssertFalse(m.settings.capture); XCTAssertFalse(m.isWatching)
+        time += 6 * 86_400; m.tray.add("new", at: time); other(copies: "not mine"); try await Task.sleep(for: .milliseconds(200)); XCTAssertEqual(m.tray.clips.count, 3)
+        time += 2 * 86_400; try await until("retention") { m.tray.clips.count == 2 }
+        XCTAssertEqual(Set(m.tray.clips.map(\.text)), ["new", "pinned"]); m.finish(); XCTAssertEqual(Set(Store(folder: dir).load(.tray, or: Tray()).clips.map(\.text)), ["new", "pinned"], "the file must lose the old clip too")
+    }
     func testTheTimerItselfCaptures() async throws { let m = model(); m.setCapture(true); other(copies: "timed"); try await until("capture") { m.tray.clips.count == 1 }; m.setCapture(false) }
     func testPrivateCopiesAreSkippedAndExplained() {
         let m = model(); m.setCapture(true); other(copies: "hunter", "org.nspasteboard.ConcealedType"); m.tick(); XCTAssertEqual(m.tray.clips, []); XCTAssertNotNil(m.skipped); XCTAssertFalse(m.skipped!.contains("hunter"))

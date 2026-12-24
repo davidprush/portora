@@ -13,19 +13,21 @@ struct Corners: Shape {
 }
 struct Panel<Extra: View, Content: View>: View {
     @Environment(\.pal) private var p
-    let title: String, note: String
+    let title: String, note: String, brief: String
     var chosen = false, inset = true
     @ViewBuilder var extra: Extra
     @ViewBuilder var content: Content
-    init(_ title: String, _ note: String = "", chosen: Bool = false, inset: Bool = true, @ViewBuilder extra: () -> Extra, @ViewBuilder content: () -> Content) {
-        self.title = title; self.note = note; self.chosen = chosen; self.inset = inset; self.extra = extra(); self.content = content()
+    /// `brief` stands in for the note when there is no room for all of it. If that does not fit either, neither is drawn.
+    init(_ title: String, _ note: String = "", brief: String = "", chosen: Bool = false, inset: Bool = true, @ViewBuilder extra: () -> Extra, @ViewBuilder content: () -> Content) {
+        self.title = title; self.note = note; self.brief = brief; self.chosen = chosen; self.inset = inset; self.extra = extra(); self.content = content()
     }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Rectangle().fill(p.cy).frame(width: 7, height: 7)
                 Text(title).font(.mono(13, .semibold)).foregroundStyle(p.tx).lineLimit(1).layoutPriority(2)
-                Text(note).font(.mono(12)).foregroundStyle(p.t2).lineLimit(1)
+                if brief.isEmpty { Text(note).font(.mono(12)).foregroundStyle(p.t2).lineLimit(1) }
+                else { ViewThatFits(in: .horizontal) { ForEach([note, brief], id: \.self) { Text($0).font(.mono(12)).foregroundStyle(p.t2).fixedSize().accessibilityLabel(note) }; Color.clear.frame(width: 0, height: 0) } }
                 Spacer(minLength: 0)
                 extra.layoutPriority(1)
             }

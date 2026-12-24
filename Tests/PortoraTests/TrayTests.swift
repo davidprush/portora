@@ -37,7 +37,8 @@ final class TrayTests: XCTestCase {
         XCTAssertTrue(CaptureRules.isPrivate(["public.utf8-plain-text", "org.nspasteboard.ConcealedType"])); XCTAssertFalse(CaptureRules.isPrivate(["public.utf8-plain-text"]))
         // Built from pieces so no test file holds anything that looks like a key.
         let dash = "-----"
-        for s in [dash + "BEGIN OPENSSH PRIVATE KEY" + dash + "\nAAAA", dash + "BEGIN PRIVATE KEY" + dash, "gh" + "p_" + String(repeating: "a1", count: 18), "AK" + "IA" + "ABCDEFGHIJKLMNOP", "xo" + "xb-" + "123456789012-abc"] { XCTAssertEqual(CaptureRules.skip(s), .secret, s) }
+        for s in [dash + "BEGIN OPENSSH PRIVATE KEY" + dash + "\nAAAA", dash + "BEGIN PRIVATE KEY" + dash, "gh" + "p_" + String(repeating: "a1", count: 18), "AK" + "IA" + "ABCDEFGHIJKLMNOP", "xo" + "xb-" + "123456789012-abc",
+                  "h" + "f_" + String(repeating: "aB", count: 17), "export HF_TOKEN=h" + "f_" + String(repeating: "aB", count: 17), "s" + "k-" + String(repeating: "a1", count: 16), "s" + "k-proj-" + String(repeating: "a1_B-", count: 8), "s" + "k-ant-api03-" + String(repeating: "a1_B-", count: 8), "KEY=\"s" + "k-or-v1-" + String(repeating: "0f", count: 32) + "\"", "s" + "k_live_" + String(repeating: "a1", count: 12)] { XCTAssertEqual(CaptureRules.skip(s), .secret, s) }
         XCTAssertNil(CaptureRules.skip("ssh-ed25519 AAAAexample demo public key")); XCTAssertEqual(CaptureRules.skip(" \n "), .empty); XCTAssertEqual(CaptureRules.skip(nil), .empty)
         XCTAssertEqual(CaptureRules.skip(String(repeating: "x", count: CaptureRules.mostBytes + 1)), .large); XCTAssertNil(CaptureRules.skip(String(repeating: "x", count: CaptureRules.mostBytes)))
     }

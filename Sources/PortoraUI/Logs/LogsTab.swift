@@ -7,7 +7,9 @@ extension LogLine.Kind { var tone: Tone { switch self { case .error: .bad; case 
 struct LogsTab: View {
     @Environment(\.pal) private var p
     @ObservedObject var m: AppModel
-    var body: some View { Flex.across { pasted.flex(1); Flex { useful.flex(1.6); summary.flex(1) }.flex(1.25) } }
+    var body: some View { Flex.across { pasted.flex(1); Flex { useful.flex(isWritten ? 1.1 : 1.6); summary.flex(1) }.flex(1.25) } }
+    /// A written summary needs more room than the message before it.
+    var isWritten: Bool { if case .ready = m.summary { true } else { false } }
     var pasted: some View {
         Panel("PASTED LOG", "NOT SAVED") {
             ZStack {
@@ -18,7 +20,7 @@ struct LogsTab: View {
     }
     var useful: some View {
         let shown = m.shownLines
-        return Panel("USEFUL LINES", m.report.total == 0 ? "" : "\(shown.count) OF \(m.report.total)", inset: false) {
+        return Panel("USEFUL LINES", m.report.total == 0 ? "" : "\(shown.count) OF \(m.report.total)", brief: m.report.total == 0 ? "" : "\(shown.count)/\(m.report.total)", inset: false) {
             Segments(["ALL", "ERRORS", "WARNINGS", "RESULTS", "FILES"], m.logKind.map { LogLine.Kind.allCases.firstIndex(of: $0)! + 1 } ?? 0) { m.logKind = $0 == 0 ? nil : LogLine.Kind.allCases[$0 - 1] }
         } content: {
             if shown.isEmpty { Empty(m.log.isEmpty ? "Nothing to read yet" : "No such lines", m.log.isEmpty ? "Errors, warnings, results and files show here." : "The log has no lines of this kind that Portora recognises.") }
@@ -48,11 +50,13 @@ struct LogsTab: View {
                 case .working: HStack(spacing: 9) { ProgressView().controlSize(.small); say("Reading the useful lines…") }; Para("The first summary takes longest, because the model is loaded from disk.")
                 case .failed(let why): say("No summary this time."); ScrollView { Para(why) }
                 case .ready(let s):
+                    // Above the text and outside the scrolling part, so it always shows.
+                    DotLine(.warn, "This can be wrong. Check it against the lines above.")
                     ScrollView { VStack(alignment: .leading, spacing: 8) {
                         Text(verbatim: s.text).font(.ui(13.6)).foregroundStyle(p.tx).textSelection(.enabled).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                         if s.leavesOutErrors(of: m.report) { DotLine(.bad, "The log has \(Text.count(m.report.count(.error), "error")), and this text does not mention that.") }
                         if !s.strays.isEmpty { DotLine(.warn, "Not in the log: " + s.strays.prefix(4).joined(separator: ", ")) }
-                        DotLine(.muted, "Written by \(s.model) in \(String(format: "%.1f", s.seconds)) s. It can be wrong, so check it against the lines.")
+                        DotLine(.muted, "Written by \(s.model) in \(String(format: "%.1f", s.seconds)) s")
                     } }
                 }
                 Spacer(minLength: 0)

@@ -13,7 +13,7 @@ struct TrayTab: View {
             .onChange(of: m.focusSearch) { searching = true }
     }
     var list: some View {
-        Panel("CLIPBOARD HISTORY", "NEWEST FIRST", inset: false) {
+        Panel("CLIPBOARD HISTORY", "NEWEST FIRST", brief: "NEWEST", inset: false) {
             Segments(["ALL"] + ClipKind.allCases.map { $0 == .sum ? "SUMS" : $0.label }, m.kind.map { ClipKind.allCases.firstIndex(of: $0)! + 1 } ?? 0) { i in m.kind = i == 0 ? nil : ClipKind.allCases[i - 1] }
         } content: {
             if m.tray.clips.isEmpty {

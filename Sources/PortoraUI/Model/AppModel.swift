@@ -48,9 +48,9 @@ struct Dialog { let title: String, text: String, ok: String; var bad = false, fi
     enum ModelState: Equatable { case none, ready(LocalModel), bad(String) }
     @Published var focusSearch = 0
 
-    private var timer: Timer?, ticks = 0, hush: Task<Void, Never>?
+    private var timer: Timer?, hush: Task<Void, Never>?
 
-    public init(store: Store, clipboard: Clipboard, summarizer: (any LogSummarizer)? = nil, now: @escaping () -> Date = Date.init) {
+    public init(store: Store, clipboard: Clipboard, summarizer: (any LogSummarizer)? = nil, now: @escaping () -> Date = Date.init, tidyEvery: TimeInterval = 60) {
         self.store = store; self.clipboard = clipboard; self.summarizer = summarizer; self.now = now
         settings = store.load(.settings, or: Preferences()); tray = store.load(.tray, or: Tray())
         book = store.load(.shelves, or: ShelfBook(), check: \.isSound); draft = store.load(.block, or: Draft())
@@ -60,6 +60,7 @@ struct Dialog { let title: String, text: String, ok: String; var bad = false, fi
         checkModel(); refused = clipboard.refused
         if !store.notes.isEmpty { dialog = Dialog(title: "Some saved data could not be read", text: store.notes.joined(separator: "\n\n"), ok: "OK") }
         if settings.capture { startCapture() }
+        startTidying(every: tidyEvery)
     }
 
     var palette: Palette { .named(settings.theme) }
@@ -72,17 +73,22 @@ struct Dialog { let title: String, text: String, ok: String; var bad = false, fi
 
     // MARK: the clock
     func startCapture() {
-        clipboard.ignoreCurrent(); timer?.invalidate(); ticks = 0
+        clipboard.ignoreCurrent(); timer?.invalidate()
         let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
         t.tolerance = 0.1; RunLoop.main.add(t, forMode: .common); timer = t
     }
     func stopCapture() { timer?.invalidate(); timer = nil }
     var isWatching: Bool { timer != nil }
-    func tick() {
-        ticks += 1
-        if ticks % 120 == 0 { prune(); refused = clipboard.refused }
-        capture()
+    func tick() { capture() }
+    /// Old clips go on time whether capture is on or off, for as long as the app is open.
+    private func startTidying(every seconds: TimeInterval) {
+        let t = Timer(timeInterval: seconds, repeats: true) { [weak self] t in
+            guard let self else { t.invalidate(); return }
+            MainActor.assumeIsolated { self.tidy() }
+        }
+        t.tolerance = seconds / 6; RunLoop.main.add(t, forMode: .common)
     }
+    func tidy() { prune(); if settings.capture { refused = clipboard.refused } }
 }
 
 /// Short times for lists: today's as a time, older ones as a date.

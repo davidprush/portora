@@ -57,6 +57,20 @@ import PortoraSummary
         guard case .ready(let s) = m.summary else { return XCTFail("no summary: \(m.summary)") }; XCTAssertFalse(s.text.isEmpty)
         for p in [Palette.huddy, .slate] { m.setTheme(p); _ = try await picture(m, "\(p == .huddy ? "huddy" : "slate")-12-real-summary", Self.sizes[0].1); _ = try await picture(m, "\(p == .huddy ? "huddy" : "slate")-13-real-summary-smallest", Self.sizes[2].1) }
     }
+    func testUsefulLinesEndOnAWholeRow() async throws {
+        let m = model(); m.tab = .logs; m.log = Sample.log; try await until("log") { m.report.total == 72 }
+        let s = LogSummary(text: "The build was successful, and the file 'dist/DemoApp.dmg' was written. The 'oldLamp' variable was deprecated, and the 'draft' variable was unused. The build process completed successfully, with 36 tests passing out of 48.", model: "Tiny Demo Model", seconds: 3, given: m.report.excerpt())
+        for (label, size) in Self.sizes { for state in [AppModel.SummaryState.none, .ready(s)] {
+            m.summary = state; RowEnd.whole = [:]; _ = try await picture(m, "rows-\(label)-\(state == .none ? "before" : "written")", size); print("ROWS \(label) \(state == .none ? "before" : "written") \(RowEnd.whole)")
+            XCTAssertGreaterThanOrEqual(RowEnd.whole["useful"] ?? 0, label == "smallest" ? 5 : 8, label); if state != .none { XCTAssertEqual(RowEnd.whole["summary"], 1, "the whole summary should show at \(label)") }
+        } }
+    }
+    func testWhereAListEnds() {
+        func c(_ r: [(CGFloat, CGFloat)], _ h: CGFloat) -> CGFloat { RowEnd.cover(r.map { (top: $0.0, bottom: $0.1, line: 15, pad: 7) }, height: h) }
+        XCTAssertEqual(c([(0, 29), (29, 58)], 100), 0); XCTAssertEqual(c([(0, 50), (50, 100)], 100), 0)
+        XCTAssertEqual(c([(0, 40), (40, 80), (80, 120)], 100), 20); XCTAssertEqual(c([(-20, 20), (20, 60), (60, 101)], 100), 40)
+        XCTAssertEqual(c([(0, 314)], 100), 3)   // 20 lines of 15: six whole lines end at 97
+    }
     func testVeryLongContentStaysInsideTheWindow() async throws {
         let m = model(); let long = String(repeating: "a very long word ", count: 400); m.setCapture(true); m.stopCapture(); for i in 0..<60 { m.tray.add("\(i) " + long, at: time) }
         _ = try m.book.addShelf(String(repeating: "W", count: 40), at: time); m.select(shelf: m.book.shelves[6].id); for i in 0..<40 { m.newItem(title: "\(i) " + long, body: long) }; for _ in 0..<30 { m.addToBlock(m.tray.clips[0]) }; m.log = (0..<200).map { "error: \($0) " + long.prefix(500) }.joined(separator: "\n"); try await until("log") { m.report.total == 200 }

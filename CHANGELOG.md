@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Logs: the list of useful lines always ends on a whole row, and shows more rows. No line is cut through at the bottom.
+- Logs: a written summary keeps its buttons and model name in the card's title bar, with one line for anything the summary left out or added.
+
 ## 1.0.1
 
 - Tray and Logs: the notes beside the card titles shorten to fit and are no longer cut off.

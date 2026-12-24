@@ -1,0 +1,6 @@
+.build/
+dist/
+renders/
+release/
+.DS_Store
+*.swp

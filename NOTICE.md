@@ -9,6 +9,7 @@ These open source parts are built into the app for the optional log summary. The
 | Part | License |
 | --- | --- |
 | mlx-swift, with MLX, mlx-c, fmt, nlohmann/json and Apple's metal-cpp | MIT; metal-cpp is Apache 2.0 |
+| PocketFFT, inside MLX; its license text is in LICENSES/mlx-swift-ACKNOWLEDGMENTS.md | BSD 3-Clause |
 | mlx-swift-lm | MIT |
 | swift-transformers, swift-huggingface, swift-jinja | Apache 2.0 |
 | swift-crypto, swift-asn1, swift-collections, swift-numerics | Apache 2.0 |
